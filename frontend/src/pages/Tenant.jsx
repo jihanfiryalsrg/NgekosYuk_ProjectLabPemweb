@@ -92,7 +92,7 @@ function TDashboard({ dash, keBagian }) {
 }
 
 // 2. Kamar saya: data kamar penghuni yang login
-function TKamarSaya({ kamar }) {
+function TKamarSaya({ kamar }) {     
   const k = kamar.data;
   return (
     <Kartu judul={k ? `Kamar ${k.nomor}` : 'Kamar Saya'}>
