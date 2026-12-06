@@ -25,7 +25,6 @@ const METODE = ['Transfer Bank', 'Tunai', 'QRIS'];
 const sign = (u) => jwt.sign({ id: u.id_user, role: u.role_user }, process.env.JWT_SECRET, { expiresIn: '1d' });
 const userOut = (u) => ({ id: u.id_user, nama: u.name_user, email: u.email_user, no_hp: u.phone_user, role: u.role_user });
 
-// Potongan SQL yang dipakai berulang untuk mengambil nama, kamar, dan kontak penghuni
 const JOIN_RUMAH = `join rooms r on r.id_room = t.id_room
   left join users u on u.id_user = t.id_user
   left join bookings b on b.id_booking = t.id_booking`;
@@ -58,9 +57,6 @@ async function penghuniSaya(userId) {
   return rows[0];
 }
 
-// =====================================================
-// AUTH (login, daftar, profil)
-// =====================================================
 r.post('/auth/register', wrap(async (req, res) => {
   const { nama, email, password, no_hp } = req.body;
   if (!nama || !email || !password) return res.status(400).json({ message: 'Nama, email, dan kata sandi wajib diisi' });
@@ -102,9 +98,6 @@ r.get('/auth/me', auth(), wrap(async (req, res) => {
   res.json(userOut(rows[0]));
 }));
 
-// =====================================================
-// PUBLIK (tanpa login)
-// =====================================================
 r.get('/rooms', wrap(async (req, res) => {
   const { rows } = await pool.query(`${SQL_KAMAR} order by number_room`);
   res.json(rows);
@@ -125,9 +118,6 @@ r.post('/bookings', wrap(async (req, res) => {
   res.status(201).json({ message: 'Booking terkirim. Pemilik akan menghubungi Anda.', id: rows[0].id_booking });
 }));
 
-// =====================================================
-// PEMILIK (role owner)
-// =====================================================
 r.use('/owner', auth(['owner']));
 
 r.get('/owner/dashboard', wrap(async (req, res) => {
@@ -142,7 +132,6 @@ r.get('/owner/dashboard', wrap(async (req, res) => {
   res.json(rows[0]);
 }));
 
-// --- Kelola kamar ---
 r.get('/owner/rooms', wrap(async (req, res) => {
   const { rows } = await pool.query(`${SQL_KAMAR} order by number_room`);
   res.json(rows);
@@ -175,7 +164,6 @@ r.delete('/owner/rooms/:id', wrap(async (req, res) => {
   res.json({ message: 'Kamar dihapus' });
 }));
 
-// --- Kelola booking ---
 r.get('/owner/bookings', wrap(async (req, res) => {
   const params = [];
   let where = '';
@@ -189,7 +177,6 @@ r.get('/owner/bookings', wrap(async (req, res) => {
   res.json(rows);
 }));
 
-// Terima booking: buat data penghuni dan ubah kamar menjadi Terisi
 r.patch('/owner/bookings/:id/accept', wrap(async (req, res) => {
   const hasil = await tx(pool, async (c) => {
     const b = (await c.query('select * from bookings where id_booking = $1 for update', [req.params.id])).rows[0];
@@ -198,7 +185,6 @@ r.patch('/owner/bookings/:id/accept', wrap(async (req, res) => {
     const kamar = (await c.query('select status_room from rooms where id_room = $1 for update', [b.id_room])).rows[0];
     if (kamar.status_room !== 'available') throw httpError(409, 'Kamar sudah tidak tersedia');
 
-    // Jika calon penghuni sudah punya akun dengan email yang sama, langsung dihubungkan
     const user = (await c.query(
       "select id_user from users where lower(email_user) = lower($1) and role_user = 'tenant'",
       [b.email_booking])).rows[0];
@@ -222,7 +208,6 @@ r.patch('/owner/bookings/:id/reject', wrap(async (req, res) => {
   res.json({ message: 'Booking ditolak' });
 }));
 
-// --- Kelola penghuni ---
 r.get('/owner/tenants', wrap(async (req, res) => {
   const { rows } = await pool.query(
     `select t.id_tenant as id, coalesce(u.name_user, b.name_booking) as nama,
@@ -235,7 +220,6 @@ r.get('/owner/tenants', wrap(async (req, res) => {
   res.json(rows);
 }));
 
-// Nonaktifkan penghuni: kamar kembali Tersedia
 r.patch('/owner/tenants/:id', wrap(async (req, res) => {
   const status = req.body.status;
   if (!['active', 'inactive'].includes(status)) throw httpError(400, 'Status penghuni tidak valid');
@@ -251,7 +235,6 @@ r.patch('/owner/tenants/:id', wrap(async (req, res) => {
   res.json(hasil);
 }));
 
-// Hapus penghuni permanen: akun login, tagihan, pembayaran, keluhan, dan data booking ikut terhapus. Kamar kembali Tersedia.
 r.delete('/owner/tenants/:id', wrap(async (req, res) => {
   const hasil = await tx(pool, async (c) => {
     const t = (await c.query(
@@ -270,7 +253,6 @@ r.delete('/owner/tenants/:id', wrap(async (req, res) => {
   res.json(hasil);
 }));
 
-// --- Tagihan bulanan ---
 r.get('/owner/invoices', wrap(async (req, res) => {
   const params = [];
   let where = '';
@@ -284,7 +266,6 @@ r.get('/owner/invoices', wrap(async (req, res) => {
   res.json(rows);
 }));
 
-// Buat tagihan untuk semua penghuni aktif. Total = sewa (listrik dan air sudah termasuk).
 r.post('/owner/invoices/generate', wrap(async (req, res) => {
   const periode = req.body.periode;
   if (!/^\d{4}-\d{2}$/.test(periode || '')) throw httpError(400, 'Format periode harus YYYY-MM');
@@ -298,7 +279,6 @@ r.post('/owner/invoices/generate', wrap(async (req, res) => {
   res.json({ message: `${rowCount} tagihan dibuat untuk periode ${periode}` });
 }));
 
-// --- Verifikasi pembayaran ---
 r.get('/owner/payments', wrap(async (req, res) => {
   const params = [];
   let where = '';
@@ -328,7 +308,6 @@ r.patch('/owner/payments/:id/verify', wrap(async (req, res) => {
   res.json(hasil);
 }));
 
-// --- Kelola keluhan ---
 r.get('/owner/complaints', wrap(async (req, res) => {
   const { rows } = await pool.query(
     `select c.id_complaint as id, coalesce(u.name_user, b.name_booking) as nama, r.number_room as kamar,
@@ -347,7 +326,6 @@ r.patch('/owner/complaints/:id', wrap(async (req, res) => {
   res.json({ message: 'Status keluhan diperbarui' });
 }));
 
-// --- Laporan (SUM, AVG, GROUP BY) ---
 r.get('/owner/reports/monthly', wrap(async (req, res) => {
   const { rows } = await pool.query(
     `select date_trunc('month', paid_at_payment)::date as bulan,
@@ -381,7 +359,6 @@ r.get('/owner/reports/by-status', wrap(async (req, res) => {
   res.json({ booking: booking.rows, tagihan: tagihan.rows });
 }));
 
-// --- Analitik: 13 query didokumentasikan (judul, masalah, SQL, hasil) ---
 r.get('/owner/analytics', wrap(async (req, res) => {
   const hasil = [];
   for (const q of QUERIES) {
@@ -391,9 +368,6 @@ r.get('/owner/analytics', wrap(async (req, res) => {
   res.json(hasil);
 }));
 
-// =====================================================
-// PENGHUNI (role tenant)
-// =====================================================
 r.use('/tenant', auth(['tenant']));
 
 r.get('/tenant/dashboard', wrap(async (req, res) => {
@@ -429,7 +403,6 @@ r.get('/tenant/invoices', wrap(async (req, res) => {
   res.json(rows);
 }));
 
-// Unggah bukti pembayaran untuk tagihan yang belum lunas (wajib berurutan dari bulan terlama)
 r.post('/tenant/payments', upload.single('bukti'), wrap(async (req, res) => {
   const t = await penghuniSaya(req.user.id);
   const { id_invoice, metode } = req.body;
@@ -441,7 +414,6 @@ r.post('/tenant/payments', upload.single('bukti'), wrap(async (req, res) => {
       [id_invoice, t.id_tenant])).rows[0];
     if (!inv) throw httpError(400, 'Tagihan tidak valid atau sudah lunas');
 
-    // Cek apakah masih ada tagihan bulan sebelumnya yang belum lunas
     const belumLunas = (await c.query(
       `select to_char(billing_period_invoice, 'YYYY-MM') as periode
        from invoices
@@ -508,7 +480,6 @@ r.put('/tenant/profile', wrap(async (req, res) => {
   res.json({ message: 'Profil diperbarui', user: userOut(rows[0]) });
 }));
 
-// Bukti pembayaran: hanya pemilik kos, atau penghuni yang memiliki tagihan tersebut
 r.get('/bukti/:file', auth(), wrap(async (req, res) => {
   const file = path.basename(req.params.file);
   const { rows } = await pool.query(
