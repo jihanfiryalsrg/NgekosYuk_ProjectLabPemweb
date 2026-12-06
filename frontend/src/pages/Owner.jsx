@@ -15,7 +15,6 @@ const MENU = [
   ['keluhan', 'fa-comment-dots', 'Kelola Keluhan'],
 ];
 
-// Periode bulan berjalan dalam format YYYY-MM (default untuk tagihan)
 const periodeSekarang = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
@@ -42,7 +41,6 @@ export default function Owner({ user, onLogout }) {
   );
 }
 
-// Dashboard: kartu statistik dan laporan dari database
 function ODashboard() {
   const ringkas = useApi('/owner/dashboard');
   const bulanan = useApi('/owner/reports/monthly');
@@ -77,7 +75,6 @@ function ODashboard() {
   );
 }
 
-// Kelola kamar: tambah, ubah (termasuk status), dan hapus
 function OKamar() {
   const kamar = useApi('/owner/rooms');
   const [msg, jalankan, setMsg] = useAksi(kamar.reload);
@@ -188,7 +185,6 @@ function OKamar() {
   );
 }
 
-// Kelola booking: terima atau tolak
 function OBooking() {
   const [filter, setFilter] = useState('pending');
   const booking = useApi(`/owner/bookings${filter ? `?status=${filter}` : ''}`);
@@ -231,7 +227,6 @@ function OBooking() {
   );
 }
 
-// Kelola penghuni: hapus penghuni permanen (akun dan data di database ikut terhapus)
 function OPenghuni() {
   const penghuni = useApi('/owner/tenants');
   const [msg, jalankan] = useAksi(penghuni.reload);
@@ -262,7 +257,6 @@ function OPenghuni() {
   );
 }
 
-// Tagihan bulanan: buat tagihan untuk semua penghuni aktif (total = sewa, sesuai dokumen)
 function OTagihan() {
   const [filter, setFilter] = useState('');
   const [periode, setPeriode] = useState(periodeSekarang());
@@ -305,14 +299,12 @@ function OTagihan() {
   );
 }
 
-// Verifikasi pembayaran: terima atau tolak bukti dari penghuni
 function OVerifikasi() {
   const bayar = useApi('/owner/payments?status=pending');
   const [msg, jalankan] = useAksi(bayar.reload);
 
   const verifikasi = (id, terima) => jalankan(() => api(`/owner/payments/${id}/verify`, { method: 'PATCH', body: { terima } }));
 
-  // Bukti dibuka lewat API dengan token (tidak bisa diakses tanpa login)
   async function bukaBukti(file) {
     try {
       const res = await fetch(`/api/bukti/${encodeURIComponent(file)}`, {
@@ -347,7 +339,6 @@ function OVerifikasi() {
   );
 }
 
-// Kelola keluhan: ubah status Menunggu, Diproses, Selesai
 function OKeluhan() {
   const keluhan = useApi('/owner/complaints');
   const [msg, jalankan] = useAksi(keluhan.reload);
