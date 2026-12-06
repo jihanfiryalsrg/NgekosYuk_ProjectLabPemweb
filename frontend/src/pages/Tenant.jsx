@@ -20,8 +20,6 @@ const ATURAN_KOS = [
   'Jaga ketenangan dan kebersihan fasilitas bersama (dapur, koridor, dan area jemuran).',
 ];
 
-// Info pembayaran pemilik kos. Ubah nilai di sini jika rekening/QRIS berganti.
-// Kosongkan qris ('') jika QRIS belum tersedia.
 const INFO_PEMBAYARAN = {
   bank: 'BCA',
   noRekening: '1234567890',
@@ -31,7 +29,7 @@ const INFO_PEMBAYARAN = {
 
 const FOTO_TIPE = { Standar: '/images/room-a.jpeg', Deluxe: '/images/room-b.png', Premium: '/images/room-c.jpeg' };
 
-// Menampilkan error jika data gagal dimuat (bukan data palsu)
+// Menampilkan error jika data gagal dimuat 
 function Gagal({ err, nama }) {
   if (!err) return null;
   return <p className="text-sm text-red-600">Data {nama} belum bisa dimuat: {err}</p>;
@@ -64,7 +62,7 @@ export default function Tenant({ user, onLogout }) {
   );
 }
 
-// 1. Dashboard: nomor kamar, status, harga sewa, dan tagihan terbaru dari database
+// 1. Dashboard: nomor kamar, status, harga sewa, dan tagihan 
 function TDashboard({ dash, keBagian }) {
   const d = dash.data;
   const t = d?.tagihan_terbaru;
@@ -117,7 +115,7 @@ function TKamarSaya({ kamar }) {
   );
 }
 
-// 3. Tagihan dan kirim bukti pembayaran (wajib berurutan dari bulan terlama)
+// 3. Tagihan dan kirim bukti pembayaran 
 function TTagihan({ tagihan, riwayat }) {
   const daftar = tagihan.data || [];
   const belumBayar = [...daftar]
@@ -232,7 +230,7 @@ function TTagihan({ tagihan, riwayat }) {
   );
 }
 
-// 4. Riwayat pembayaran dari database (tanggal = paid_at_payment)
+// 4. Riwayat pembayaran 
 function TRiwayat({ riwayat }) {
   return (
     <Kartu judul="Riwayat Pembayaran">
@@ -297,7 +295,7 @@ function TAturan() {
   );
 }
 
-// 7. Profil: nama dan nomor HP bisa diubah, email tidak bisa diubah
+// 7. Profil
 function TProfil({ profil }) {
   const p = profil.data;
   const [nama, setNama] = useState('');
