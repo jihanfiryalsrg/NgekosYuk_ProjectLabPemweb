@@ -1,5 +1,3 @@
-// Membuat tabel dan mengisi data dummy beserta file bukti JPG asli.
-// Jalankan: npm run db:setup
 import 'dotenv/config';
 import fs from 'fs';
 import path from 'path';
@@ -21,7 +19,7 @@ const jatuhTempo = (periode, tanggalMasuk) => {
   return `${periode.slice(0, 8)}${String(hari).padStart(2, '0')}`;
 };
 
-// Membuat buffer gambar JPEG asli (400x520 px)
+// Membuat buffer gambar JPEG 
 function buatGambarJpgDummy() {
   const width = 400;
   const height = 520;
