@@ -1,9 +1,5 @@
-// Daftar query analitik untuk dashboard pemilik (syarat: minimal 10 query).
-// Setiap query punya: komponen, judul, masalah yang dijawab, dan SQL (sesuai PostgreSQL / backend ini).
-// Dipakai oleh endpoint GET /api/owner/analytics.
-
 export const QUERIES = [
-  // ---------- OVERVIEW (ringkasan kondisi saat ini) ----------
+
   {
     id: 'Q1', komponen: 'Overview', judul: 'Pendapatan bulan berjalan',
     masalah: 'Berapa uang yang sudah masuk (terverifikasi) di bulan ini?',
@@ -31,7 +27,6 @@ join rooms r on r.id_room = t.id_room
 where t.status_tenant = 'active'`,
   },
 
-  // ---------- TREND (perubahan dari waktu ke waktu) ----------
   {
     id: 'Q4', komponen: 'Trend', judul: 'Jumlah booking per bulan',
     masalah: 'Bagaimana tren jumlah calon penghuni yang memesan dari bulan ke bulan?',
@@ -55,7 +50,6 @@ group by 1
 order by 1`,
   },
 
-  // ---------- CATEGORY (perbandingan antarkategori: tipe kamar) ----------
   {
     id: 'Q6', komponen: 'Category', judul: 'Pendapatan per tipe kamar',
     masalah: 'Tipe kamar mana yang paling banyak menghasilkan pendapatan?',
@@ -81,8 +75,7 @@ from rooms
 group by type_room
 order by type_room`,
   },
-
-  // ---------- PERFORMANCE (perbandingan antarobjek) ----------
+  
   {
     id: 'Q8', komponen: 'Performance', judul: '5 penghuni dengan total pembayaran terbesar',
     masalah: 'Siapa penghuni yang paling banyak membayar sewa (terverifikasi)?',
@@ -114,7 +107,6 @@ order by jumlah_booking desc, r.number_room
 limit 5`,
   },
 
-  // ---------- STATUS OPERASIONAL (hal yang perlu segera ditindaklanjuti) ----------
   {
     id: 'Q10', komponen: 'Status Operasional', judul: 'Tagihan lewat jatuh tempo',
     masalah: 'Tagihan mana yang sudah lewat jatuh tempo dan belum lunas?',
@@ -161,7 +153,6 @@ where c.status_complaint <> 'done'
 order by c.created_at_complaint`,
   },
 
-  // ---------- NUMERIK (MIN dan MAX) ----------
   {
     id: 'Q13', komponen: 'Numerik', judul: 'Nilai terkecil dan terbesar (MIN dan MAX)',
     masalah: 'Berapa pembayaran terkecil dan terbesar, serta harga sewa termurah dan termahal?',
