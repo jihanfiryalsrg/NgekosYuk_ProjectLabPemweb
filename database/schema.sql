@@ -1,10 +1,3 @@
--- ============================================================
--- Skema database Ngekos Yuk (PostgreSQL)
--- Mengikuti rancangan basis data dari dokumen NGEKOS_YUK.pdf
--- Catatan: listrik dan air dihapus, karena sudah termasuk sewa.
--- Dijalankan otomatis oleh: npm run db:setup (folder backend)
--- ============================================================
-
 drop table if exists complaints, payments, invoices, tenants, bookings, rooms, users cascade;
 
 create table users (
